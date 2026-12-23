@@ -1,0 +1,30 @@
+[
+  {
+    "id": "opening",
+    "eventId": "main-stage",
+    "title": "オープニング",
+    "startsAt": "2027-10-23T10:00:00+09:00",
+    "endsAt": "2027-10-23T10:20:00+09:00"
+  },
+  {
+    "id": "band-a",
+    "eventId": "main-stage",
+    "title": "軽音部 バンドA",
+    "startsAt": "2027-10-23T13:00:00+09:00",
+    "endsAt": "2027-10-23T13:20:00+09:00"
+  },
+  {
+    "id": "band-b",
+    "eventId": "main-stage",
+    "title": "軽音部 バンドB",
+    "startsAt": "2027-10-23T13:25:00+09:00",
+    "endsAt": "2027-10-23T13:45:00+09:00"
+  },
+  {
+    "id": "dance",
+    "eventId": "main-stage",
+    "title": "ダンス部",
+    "startsAt": "2027-10-24T11:00:00+09:00",
+    "endsAt": "2027-10-24T11:30:00+09:00"
+  }
+]

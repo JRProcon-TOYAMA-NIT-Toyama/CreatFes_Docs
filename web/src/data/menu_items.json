@@ -1,0 +1,5 @@
+[
+  { "id": "yakisoba-regular", "eventId": "yakisoba", "name": "焼きそば", "price": 300 },
+  { "id": "yakisoba-large", "eventId": "yakisoba", "name": "焼きそば 大盛り", "price": 400 },
+  { "id": "yakisoba-drink", "eventId": "yakisoba", "name": "お茶", "price": 100 }
+]

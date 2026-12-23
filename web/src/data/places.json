@@ -1,0 +1,6 @@
+[
+  { "id": "r101", "building": "本館", "floor": 1, "roomName": "101教室", "x": 20, "y": 40 },
+  { "id": "r102", "building": "本館", "floor": 1, "roomName": "102教室", "x": 45, "y": 40 },
+  { "id": "r201", "building": "本館", "floor": 2, "roomName": "201教室", "x": 20, "y": 40 },
+  { "id": "gym", "building": "体育館", "floor": 1, "roomName": "体育館ステージ", "x": 80, "y": 70 }
+]
