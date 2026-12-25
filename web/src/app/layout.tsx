@@ -22,7 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       style={{ "--brand": school.themeColor } as CSSProperties}
     >
       <body className="font-sans">
-        <div className="mx-auto min-h-dvh w-full max-w-md pb-28">{children}</div>
+        {children}
         <BottomNav />
       </body>
     </html>

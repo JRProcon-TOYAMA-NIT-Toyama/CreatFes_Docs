@@ -15,9 +15,26 @@ export type Place = {
   building: string;
   floor: number;
   roomName: string;
-  /** フロアマップ画像上の位置（0〜100 の割合） */
+  /** 現在地の印を出す位置。フロアマップの左上を 0、右下を 100 とした割合 */
   x: number;
   y: number;
+};
+
+/** フロアマップの1区画（教室・廊下など）。位置と大きさは地図全体に対する割合（0〜100） */
+export type FloorArea = {
+  label: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  /** 企画が入る場所なら、その場所のID */
+  placeId?: string;
+};
+
+export type Floor = {
+  id: string;
+  name: string;
+  areas: FloorArea[];
 };
 
 /** 時間帯。ISO 8601、日本時間 +09:00 */

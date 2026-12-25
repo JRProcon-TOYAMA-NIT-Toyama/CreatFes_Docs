@@ -31,14 +31,24 @@ export function formatDay(day: string): string {
   return dayText(Date.parse(`${day}T00:00:00+09:00`));
 }
 
+/** "2027-10-23" → 「10/23（土）」 */
+export function formatShortDay(day: string): string {
+  return formatDay(day).replace("月", "/").replace("日（", "（");
+}
+
 /** 「10月23日（土） 13:10」 */
 export function formatDateTime(time: number): string {
   return `${dayText(time)} ${timeFormat.format(time)}`;
 }
 
+/** ISO 8601 の時刻 → 「10:00」 */
+export function formatTime(iso: string): string {
+  return timeFormat.format(Date.parse(iso));
+}
+
 /** 「10:00〜12:00」 */
 export function formatRange(range: TimeRange): string {
-  return `${timeFormat.format(Date.parse(range.startsAt))}〜${timeFormat.format(Date.parse(range.endsAt))}`;
+  return `${formatTime(range.startsAt)}〜${formatTime(range.endsAt)}`;
 }
 
 /** 今日が開催日なら今日、開催前なら次の開催日、終わったあとは最終日 */
@@ -48,7 +58,8 @@ export function guideDay(dates: string[], now: number | null): string {
   return dates.find((date) => date >= today) ?? dates[dates.length - 1];
 }
 
-export function hoursOn(ranges: TimeRange[], day: string): TimeRange[] {
+/** その日に始まるものだけを選ぶ（営業時間にも出演枠にも使う） */
+export function hoursOn<T extends TimeRange>(ranges: T[], day: string): T[] {
   return ranges.filter((r) => dayKey(Date.parse(r.startsAt)) === day);
 }
 

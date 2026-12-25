@@ -25,6 +25,9 @@ const tabs: { href: string; label: string; icon: ReactNode }[] = [
 export function BottomNav() {
   const pathname = usePathname();
 
+  // 会計は係だけが使う画面なので、来場者向けのメニューを出さない
+  if (pathname.startsWith("/register")) return null;
+
   return (
     <nav
       aria-label="メインメニュー"

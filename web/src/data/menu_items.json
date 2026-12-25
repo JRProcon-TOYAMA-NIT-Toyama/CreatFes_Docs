@@ -1,5 +1,13 @@
 [
   { "id": "yakisoba-regular", "eventId": "yakisoba", "name": "焼きそば", "price": 300 },
   { "id": "yakisoba-large", "eventId": "yakisoba", "name": "焼きそば 大盛り", "price": 400 },
-  { "id": "yakisoba-drink", "eventId": "yakisoba", "name": "お茶", "price": 100 }
+  { "id": "yakisoba-drink", "eventId": "yakisoba", "name": "お茶", "price": 100 },
+  { "id": "crepe-strawberry", "eventId": "crepe", "name": "いちご", "price": 400 },
+  { "id": "crepe-banana", "eventId": "crepe", "name": "バナナ", "price": 350 },
+  { "id": "crepe-choco", "eventId": "crepe", "name": "チョコ", "price": 300 },
+  { "id": "crepe-choco-banana", "eventId": "crepe", "name": "チョコバナナ", "price": 400 },
+  { "id": "crepe-custard", "eventId": "crepe", "name": "カスタード", "price": 300 },
+  { "id": "crepe-matcha", "eventId": "crepe", "name": "抹茶", "price": 350 },
+  { "id": "crepe-ice", "eventId": "crepe", "name": "アイス追加", "price": 100 },
+  { "id": "crepe-drink", "eventId": "crepe", "name": "お茶", "price": 100 }
 ]

@@ -7,6 +7,20 @@
     "endsAt": "2027-10-23T10:20:00+09:00"
   },
   {
+    "id": "brass",
+    "eventId": "main-stage",
+    "title": "吹奏楽部",
+    "startsAt": "2027-10-23T11:00:00+09:00",
+    "endsAt": "2027-10-23T11:30:00+09:00"
+  },
+  {
+    "id": "quiz",
+    "eventId": "main-stage",
+    "title": "クイズ大会",
+    "startsAt": "2027-10-23T12:00:00+09:00",
+    "endsAt": "2027-10-23T12:40:00+09:00"
+  },
+  {
     "id": "band-a",
     "eventId": "main-stage",
     "title": "軽音部 バンドA",
@@ -24,7 +38,28 @@
     "id": "dance",
     "eventId": "main-stage",
     "title": "ダンス部",
+    "startsAt": "2027-10-23T14:00:00+09:00",
+    "endsAt": "2027-10-23T14:30:00+09:00"
+  },
+  {
+    "id": "dance-2",
+    "eventId": "main-stage",
+    "title": "ダンス部",
     "startsAt": "2027-10-24T11:00:00+09:00",
     "endsAt": "2027-10-24T11:30:00+09:00"
+  },
+  {
+    "id": "band-c",
+    "eventId": "main-stage",
+    "title": "軽音部 バンドC",
+    "startsAt": "2027-10-24T12:00:00+09:00",
+    "endsAt": "2027-10-24T12:30:00+09:00"
+  },
+  {
+    "id": "closing",
+    "eventId": "main-stage",
+    "title": "閉会式",
+    "startsAt": "2027-10-24T13:30:00+09:00",
+    "endsAt": "2027-10-24T14:00:00+09:00"
   }
 ]

@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* 縦が短いスマホ。会計画面を1画面に収めるために使う */
+@custom-variant short (@media (height < 740px));
+
 /* 色はここでまとめて決める。brand だけは school.json の themeColor が入る（layout.tsx） */
 @theme inline {
   --color-brand: var(--brand);
