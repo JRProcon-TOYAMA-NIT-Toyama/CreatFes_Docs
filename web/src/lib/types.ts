@@ -28,6 +28,17 @@ export type TimeRange = {
 
 export type EventCategory = "shop" | "class" | "club" | "stage";
 
+/** 写真の代わりに出すイラスト（絵は components/illustrations.tsx） */
+export type IllustrationName =
+  | "stall"
+  | "yakisoba"
+  | "crepe"
+  | "quiz"
+  | "robot"
+  | "mic"
+  | "board"
+  | "flag";
+
 export type FestivalEvent = {
   id: string;
   name: string;
@@ -36,6 +47,8 @@ export type FestivalEvent = {
   description: string;
   /** 営業時間。2日間開く、昼休みで閉まる場合は時間帯を分けて並べる */
   openHours: TimeRange[];
+  /** 省略すると種別ごとの絵になる */
+  illustration?: IllustrationName;
 };
 
 /** ステージの出演枠。タイムテーブルに出し、企画一覧には出さない */
@@ -59,12 +72,4 @@ export const categoryLabels: Record<EventCategory, string> = {
   class: "クラス展示",
   club: "部活展示",
   stage: "ステージ",
-};
-
-/** 写真の代わりに出す、種別ごとのイラスト（public/categories/） */
-export const categoryImages: Record<EventCategory, string> = {
-  shop: "/categories/shop.svg",
-  class: "/categories/class.svg",
-  club: "/categories/club.svg",
-  stage: "/categories/stage.svg",
 };

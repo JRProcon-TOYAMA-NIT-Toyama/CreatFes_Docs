@@ -1,29 +1,30 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { CSSProperties } from "react";
+import type { Metadata, Viewport } from "next";
+import { BottomNav } from "@/components/BottomNav";
+import { school } from "@/lib/data";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "CrestFes",
-  description: "文化祭ガイドアプリ",
+  description: `${school.festivalName}のガイドアプリ`,
+};
+
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: school.themeColor,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="ja"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className="antialiased"
+      style={{ "--brand": school.themeColor } as CSSProperties}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="font-sans">
+        <div className="mx-auto min-h-dvh w-full max-w-md pb-28">{children}</div>
+        <BottomNav />
+      </body>
     </html>
   );
 }
