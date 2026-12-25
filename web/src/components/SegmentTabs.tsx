@@ -1,3 +1,5 @@
+import { SlidingPill } from "./SlidingPill";
+
 type Props = {
   label: string;
   tabs: { value: string; label: string }[];
@@ -8,7 +10,12 @@ type Props = {
 /** 日や階を切り替える、横いっぱいのボタン */
 export function SegmentTabs({ label, tabs, value, onChange }: Props) {
   return (
-    <div role="group" aria-label={label} className="flex gap-1.5">
+    <div
+      role="group"
+      aria-label={label}
+      className="relative grid auto-cols-fr grid-flow-col gap-1 rounded-full border border-line bg-white p-1"
+    >
+      <SlidingPill index={tabs.findIndex((tab) => tab.value === value)} />
       {tabs.map((tab) => {
         const selected = tab.value === value;
         return (
@@ -17,8 +24,8 @@ export function SegmentTabs({ label, tabs, value, onChange }: Props) {
             type="button"
             aria-pressed={selected}
             onClick={() => onChange(tab.value)}
-            className={`h-11 min-w-0 flex-1 rounded-full border px-2 text-sm font-bold ${
-              selected ? "border-brand bg-brand text-white" : "border-line bg-white"
+            className={`relative h-11 min-w-0 rounded-full px-2 text-sm font-bold transition-colors duration-250 ease-out motion-reduce:transition-none ${
+              selected ? "text-white" : ""
             }`}
           >
             {tab.label}

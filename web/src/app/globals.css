@@ -21,3 +21,17 @@ body {
   background: var(--color-paper);
   color: var(--color-ink);
 }
+
+/* ページを切り替えたときに、中身を軽くフェードインさせる。
+   data-navigated は2ページ目から付く（BottomNav.tsx） */
+@media (prefers-reduced-motion: no-preference) {
+  [data-navigated] .page-fade {
+    animation: page-fade 150ms ease-out;
+  }
+}
+
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+}

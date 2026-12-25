@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { QrScanner } from "./QrScanner";
 import { SegmentTabs } from "./SegmentTabs";
 import { placeLabel } from "@/lib/format";
 import {
@@ -25,10 +26,11 @@ type Props = { floors: Floor[]; places: Place[]; events: FestivalEvent[] };
 
 /**
  * URLで最初の表示が変わる。
- * ?here=場所ID … QRコードから開いたとき。現在地の印を出す
+ * ?here=場所ID … QRコードから開いたとき、この画面で読み取ったとき。現在地の印を出す
  * ?event=企画ID … 詳細ページから開いたとき。その企画の場所を囲む
  */
 export function FloorMap({ floors, places, events }: Props) {
+  const router = useRouter();
   const params = useSearchParams();
   const hereId = params.get("here");
   const here = places.find((place) => place.id === hereId);
@@ -37,9 +39,16 @@ export function FloorMap({ floors, places, events }: Props) {
   const focusId = target?.placeId ?? here?.id;
   const focusFloor = floors.find((f) => f.areas.some((area) => area.placeId === focusId));
   const [picked, setPicked] = useState<string | null>(null);
+  const [scanning, setScanning] = useState(false);
   const floor =
     floors.find((f) => f.id === picked) ?? (focusId ? focusFloor : undefined) ?? floors[0];
   const showsHere = here && floor.areas.some((area) => area.placeId === here.id);
+
+  function showHere(placeId: string) {
+    setScanning(false);
+    setPicked(null); // 手で選んだ階より、読み取った場所の階を優先する
+    router.replace(`/map?here=${placeId}`);
+  }
 
   return (
     <>
@@ -79,8 +88,36 @@ export function FloorMap({ floors, places, events }: Props) {
       <p className="mt-3 px-1 text-sm">
         {here && <>現在地は{placeLabel(here)}です。</>}
         {hereId && !here && <>このQRコードの場所は、マップに登録されていません。</>}
-        {!hereId && <>教室のQRコードから開くと、現在地が表示されます。</>}
+        {!hereId && <>教室のQRコードを読み取ると、現在地が表示されます。</>}
       </p>
+
+      <button
+        type="button"
+        onClick={() => setScanning(true)}
+        className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand font-bold text-white"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          className="size-6"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+          aria-hidden="true"
+        >
+          <path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 8h3v3H8zM13 8h3v3h-3zM8 13h3v3H8zM13 13h3v3h-3z" />
+        </svg>
+        QRで現在地を読み取る
+      </button>
+
+      {scanning && (
+        <QrScanner
+          placeIds={places.map((place) => place.id)}
+          onRead={showHere}
+          onClose={() => setScanning(false)}
+        />
+      )}
     </>
   );
 }

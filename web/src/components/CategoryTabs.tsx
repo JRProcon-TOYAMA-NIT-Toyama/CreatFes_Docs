@@ -26,7 +26,7 @@ export function CategoryTabs({ value, onChange }: Props) {
             type="button"
             aria-pressed={selected}
             onClick={() => onChange(filter.value)}
-            className={`h-11 grow rounded-full border px-2 text-sm font-bold whitespace-nowrap max-[359px]:px-1 max-[359px]:text-[13px] ${
+            className={`h-11 grow rounded-full border px-2 text-sm font-bold whitespace-nowrap transition-colors duration-250 ease-out motion-reduce:transition-none max-[359px]:px-1 max-[359px]:text-[13px] ${
               selected ? "border-brand bg-brand text-white" : "border-line bg-white"
             }`}
           >

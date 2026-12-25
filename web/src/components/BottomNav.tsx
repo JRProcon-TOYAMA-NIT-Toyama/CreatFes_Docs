@@ -1,8 +1,9 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useLayoutEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { SlidingPill } from "./SlidingPill";
 
 const tabs: { href: string; label: string; icon: ReactNode }[] = [
   {
@@ -24,27 +25,47 @@ const tabs: { href: string; label: string; icon: ReactNode }[] = [
 
 export function BottomNav() {
   const pathname = usePathname();
+  const [firstPathname] = useState(pathname);
+
+  // 押したタブ。次のページの準備を待たずに、青い丸を先に動かすために使う
+  const [pressed, setPressed] = useState<string | null>(null);
+  // ページが変わったら、実際に開いているページに合わせる（戻るボタンでもずれない）
+  const [shownPathname, setShownPathname] = useState(pathname);
+  if (shownPathname !== pathname) {
+    setShownPathname(pathname);
+    setPressed(null);
+  }
+
+  // 最初に開いたページはすぐ見せ、2ページ目からフェードインさせる（globals.css の page-fade）
+  useLayoutEffect(() => {
+    if (pathname !== firstPathname) document.documentElement.dataset.navigated = "";
+  }, [pathname, firstPathname]);
 
   // 会計は係だけが使う画面なので、来場者向けのメニューを出さない
   if (pathname.startsWith("/register")) return null;
 
+  // 詳細ページ（/events/…）は「企画」の中の画面として扱う
+  const current = pressed ?? (pathname.startsWith("/events/") ? "/" : pathname);
+  const activeIndex = tabs.findIndex((tab) => tab.href === current);
+
   return (
     <nav
       aria-label="メインメニュー"
-      className="fixed inset-x-0 bottom-0 border-t border-line bg-white pb-[env(safe-area-inset-bottom)]"
+      // バーの左右の空いた所は、下にある内容を押せるようにする
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-20 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
     >
-      <ul className="mx-auto grid max-w-md grid-cols-3">
-        {tabs.map((tab) => {
-          // 詳細ページ（/events/…）は「企画」の中の画面として扱う
-          const active =
-            pathname === tab.href || (tab.href === "/" && pathname.startsWith("/events/"));
+      <ul className="pointer-events-auto relative mx-auto grid max-w-md grid-cols-3 gap-1 rounded-full border border-line bg-white p-1.5 shadow-[0_4px_16px_rgb(20_33_61/0.18)]">
+        {activeIndex >= 0 && <SlidingPill as="li" index={activeIndex} />}
+        {tabs.map((tab, index) => {
+          const active = index === activeIndex;
           return (
             <li key={tab.href}>
               <Link
                 href={tab.href}
+                onNavigate={() => setPressed(tab.href)}
                 aria-current={active ? "page" : undefined}
-                className={`-mt-px flex h-16 flex-col items-center justify-center gap-1 border-t-3 text-xs font-bold ${
-                  active ? "border-brand text-brand" : "border-transparent text-sub"
+                className={`relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-full text-xs font-bold transition-colors duration-250 ease-out motion-reduce:transition-none ${
+                  active ? "text-white" : "text-sub"
                 }`}
               >
                 <svg
