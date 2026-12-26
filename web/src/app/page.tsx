@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { EventList } from "@/components/EventList";
 import { Screen } from "@/components/Screen";
 import { SchoolArt } from "@/components/illustrations";
@@ -18,6 +19,14 @@ export default function Home() {
           <SchoolArt className="-mt-3 w-40" />
         </div>
         <EventList items={items} dates={school.dates} />
+        <p className="mt-4 text-center">
+          <Link
+            href="/register"
+            className="inline-flex h-11 items-center px-4 text-sm text-sub underline"
+          >
+            係の方はこちら
+          </Link>
+        </p>
       </main>
     </Screen>
   );

@@ -13,10 +13,21 @@ type Props = {
   received: number;
   onReceive: (yen: number) => void;
   onClear: () => void;
+  onExact: () => void;
   onNext: () => void;
+  /** 戻せる会計がないときは undefined */
+  onUndo?: () => void;
 };
 
-export function PaymentPanel({ total, received, onReceive, onClear, onNext }: Props) {
+export function PaymentPanel({
+  total,
+  received,
+  onReceive,
+  onClear,
+  onExact,
+  onNext,
+  onUndo,
+}: Props) {
   const change = received - total;
   const short = received > 0 && change < 0;
   const keyClass = "h-13 short:h-11 rounded-xl border border-line bg-white text-lg font-bold active:bg-line";
@@ -32,10 +43,18 @@ export function PaymentPanel({ total, received, onReceive, onClear, onNext }: Pr
           className={short ? "bg-accent text-white" : "bg-sun"}
         />
       </div>
-      <p className="flex items-center justify-between px-1 py-1.5 font-bold short:py-0.5">
-        受け取った金額
-        <span className="text-2xl">{received.toLocaleString("ja-JP")}円</span>
-      </p>
+      <div className="flex items-center gap-2 px-1 py-1 font-bold short:py-0.5">
+        <p className="leading-tight">受け取った金額</p>
+        <button
+          type="button"
+          onClick={onExact}
+          disabled={total === 0}
+          className="h-11 shrink-0 rounded-xl border border-brand bg-white px-3 text-brand active:bg-line disabled:opacity-35"
+        >
+          ちょうど
+        </button>
+        <p className="ml-auto text-2xl whitespace-nowrap">{received.toLocaleString("ja-JP")}円</p>
+      </div>
       <div className="grid grid-cols-4 gap-2 short:gap-1.5">
         {moneyButtons.map(({ yen, label }) => (
           <button key={yen} type="button" onClick={() => onReceive(yen)} className={keyClass}>
@@ -46,13 +65,23 @@ export function PaymentPanel({ total, received, onReceive, onClear, onNext }: Pr
           消す
         </button>
       </div>
-      <button
-        type="button"
-        onClick={onNext}
-        className="mt-2 h-15 short:h-12 w-full rounded-xl bg-brand text-xl font-bold text-white active:opacity-80"
-      >
-        次のお客さん
-      </button>
+      <div className="mt-2 flex h-15 gap-2 short:h-12 short:gap-1.5">
+        <button
+          type="button"
+          onClick={onUndo}
+          disabled={!onUndo}
+          className="w-24 shrink-0 rounded-xl border border-brand bg-white font-bold text-brand active:bg-line disabled:opacity-35"
+        >
+          元に戻す
+        </button>
+        <button
+          type="button"
+          onClick={onNext}
+          className="flex-1 rounded-xl bg-brand text-xl font-bold text-white active:opacity-80"
+        >
+          次のお客さん
+        </button>
+      </div>
     </section>
   );
 }

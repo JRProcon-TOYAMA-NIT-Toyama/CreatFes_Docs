@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { QrScanner } from "./QrScanner";
 import { SegmentTabs } from "./SegmentTabs";
 import { placeLabel } from "@/lib/format";
+import { savePlaceId, useSavedPlaceId } from "@/lib/lastPlace";
 import {
   categoryLabels,
   type EventCategory,
@@ -27,27 +28,42 @@ type Props = { floors: Floor[]; places: Place[]; events: FestivalEvent[] };
 /**
  * URLで最初の表示が変わる。
  * ?here=場所ID … QRコードから開いたとき、この画面で読み取ったとき。現在地の印を出す
- * ?event=企画ID … 詳細ページから開いたとき。その企画の場所を囲む
+ * ?event=企画ID … 詳細ページから開いたとき。その企画の場所を「行き先」として囲む
+ * 一度読み取った現在地は覚えておき、行き先と同じ地図に両方出す
  */
 export function FloorMap({ floors, places, events }: Props) {
   const router = useRouter();
   const params = useSearchParams();
-  const hereId = params.get("here");
+  const urlPlaceId = params.get("here");
+  const savedPlaceId = useSavedPlaceId();
+  const hereId = urlPlaceId ?? savedPlaceId;
   const here = places.find((place) => place.id === hereId);
   const target = events.find((event) => event.id === params.get("event"));
+  const targetPlace = places.find((place) => place.id === target?.placeId);
 
   const focusId = target?.placeId ?? here?.id;
   const focusFloor = floors.find((f) => f.areas.some((area) => area.placeId === focusId));
-  const [picked, setPicked] = useState<string | null>(null);
+  // 手で選んだ階。別の行き先や現在地で開き直したら、選んだ階は忘れる
+  const view = params.toString();
+  const [picked, setPicked] = useState<{ floorId: string; view: string } | null>(null);
+  const pickedId = picked?.view === view ? picked.floorId : null;
   const [scanning, setScanning] = useState(false);
   const floor =
-    floors.find((f) => f.id === picked) ?? (focusId ? focusFloor : undefined) ?? floors[0];
+    floors.find((f) => f.id === pickedId) ?? (focusId ? focusFloor : undefined) ?? floors[0];
   const showsHere = here && floor.areas.some((area) => area.placeId === here.id);
+
+  // QRコードから開いたときの現在地を覚える。登録されていない場所は覚えない
+  const newPlaceId = urlPlaceId !== null ? here?.id : undefined;
+  useEffect(() => {
+    if (newPlaceId) savePlaceId(newPlaceId);
+  }, [newPlaceId]);
 
   function showHere(placeId: string) {
     setScanning(false);
     setPicked(null); // 手で選んだ階より、読み取った場所の階を優先する
-    router.replace(`/map?here=${placeId}`);
+    const next = new URLSearchParams({ here: placeId });
+    if (target) next.set("event", target.id); // 行き先を選んでいたら、そのまま残す
+    router.replace(`/map?${next}`);
   }
 
   return (
@@ -56,13 +72,16 @@ export function FloorMap({ floors, places, events }: Props) {
         label="階を選ぶ"
         tabs={floors.map((f) => ({ value: f.id, label: f.name }))}
         value={floor.id}
-        onChange={setPicked}
+        onChange={(floorId) => setPicked({ floorId, view })}
       />
 
       {target && (
-        <p className="mt-3 px-1 font-bold">
-          {target.name}：{placeLabel(places.find((place) => place.id === target.placeId))}
-        </p>
+        <div className="mt-3 px-1">
+          <p className="font-bold">
+            行き先：{target.name}（{placeLabel(targetPlace)}）
+          </p>
+          {here && targetPlace && <p className="mt-1">{guideText(here, targetPlace)}</p>}
+        </div>
       )}
 
       <div className="relative mt-3 aspect-[5/6] overflow-hidden rounded-2xl border-2 border-sub bg-white">
@@ -86,7 +105,7 @@ export function FloorMap({ floors, places, events }: Props) {
       </div>
 
       <p className="mt-3 px-1 text-sm">
-        {here && <>現在地は{placeLabel(here)}です。</>}
+        {here && <>最後に読み取った現在地は{placeLabel(here)}です。</>}
         {hereId && !here && <>このQRコードの場所は、マップに登録されていません。</>}
         {!hereId && <>教室のQRコードを読み取ると、現在地が表示されます。</>}
       </p>
@@ -122,6 +141,19 @@ export function FloorMap({ floors, places, events }: Props) {
   );
 }
 
+/** 現在地から行き先への、ひとことの案内 */
+function guideText(here: Place, target: Place): string {
+  if (here.id === target.id) return "今いる場所が行き先です。";
+  if (here.building !== target.building) {
+    return `今は${here.building}です。${target.building}へ移動してください。`;
+  }
+  if (here.floor !== target.floor) {
+    const direction = here.floor < target.floor ? "上がって" : "下りて";
+    return `今は${here.floor}階です。階段で${target.floor}階へ${direction}ください。`;
+  }
+  return "今いる階と同じ階です。";
+}
+
 type AreaProps = { area: FloorArea; events: FestivalEvent[]; highlighted: boolean };
 
 function Area({ area, events, highlighted }: AreaProps) {
@@ -137,6 +169,9 @@ function Area({ area, events, highlighted }: AreaProps) {
         height: `${area.height}%`,
       }}
     >
+      {highlighted && (
+        <p className="mb-0.5 rounded bg-ink px-1.5 text-xs font-bold text-white">行き先</p>
+      )}
       <p className={events.length > 0 ? "text-xs font-bold" : "text-sm"}>{area.label}</p>
       {events.map((event) => (
         <Link

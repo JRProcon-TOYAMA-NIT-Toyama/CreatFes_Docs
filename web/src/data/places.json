@@ -2,6 +2,7 @@
   { "id": "r101", "building": "本館", "floor": 1, "roomName": "101教室", "x": 16.7, "y": 26 },
   { "id": "r102", "building": "本館", "floor": 1, "roomName": "102教室", "x": 50, "y": 26 },
   { "id": "r103", "building": "本館", "floor": 1, "roomName": "103教室", "x": 83.3, "y": 26 },
+  { "id": "entrance", "building": "本館", "floor": 1, "roomName": "昇降口", "x": 83.3, "y": 64 },
   { "id": "r201", "building": "本館", "floor": 2, "roomName": "201教室", "x": 16.7, "y": 37 },
   { "id": "gym", "building": "体育館", "floor": 1, "roomName": "体育館", "x": 50, "y": 95 }
 ]
