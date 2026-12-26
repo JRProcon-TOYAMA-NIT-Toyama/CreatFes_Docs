@@ -17,6 +17,8 @@ type Props = {
   onNext: () => void;
   /** 戻せる会計がないときは undefined */
   onUndo?: () => void;
+  /** 注文をやめる。何も入力していないときは undefined */
+  onCancel?: () => void;
 };
 
 export function PaymentPanel({
@@ -27,9 +29,12 @@ export function PaymentPanel({
   onExact,
   onNext,
   onUndo,
+  onCancel,
 }: Props) {
   const change = received - total;
   const short = received > 0 && change < 0;
+  // 注文があって、お金が足りているときだけ会計を終えられる
+  const canFinish = total > 0 && change >= 0;
   const keyClass = "h-13 short:h-11 rounded-xl border border-line bg-white text-lg font-bold active:bg-line";
 
   return (
@@ -68,18 +73,25 @@ export function PaymentPanel({
       <div className="mt-2 flex h-15 gap-2 short:h-12 short:gap-1.5">
         <button
           type="button"
-          onClick={onUndo}
-          disabled={!onUndo}
-          className="w-24 shrink-0 rounded-xl border border-brand bg-white font-bold text-brand active:bg-line disabled:opacity-35"
+          // 入力中は「やめる」、空のときは直前の会計を「元に戻す」
+          onClick={onCancel ?? onUndo}
+          disabled={!onCancel && !onUndo}
+          className={`w-24 shrink-0 rounded-xl border bg-white font-bold active:bg-line disabled:opacity-35 ${
+            onCancel ? "border-accent text-accent" : "border-brand text-brand"
+          }`}
         >
-          元に戻す
+          {onCancel ? "注文を消す" : "元に戻す"}
         </button>
         <button
           type="button"
           onClick={onNext}
-          className="flex-1 rounded-xl bg-brand text-xl font-bold text-white active:opacity-80"
+          disabled={!canFinish}
+          className="flex-1 rounded-xl bg-brand text-xl font-bold text-white active:opacity-80 disabled:bg-sub/50"
         >
           次のお客さん
+          {total > 0 && change < 0 && (
+            <span className="block text-xs">あと{(-change).toLocaleString("ja-JP")}円必要です</span>
+          )}
         </button>
       </div>
     </section>

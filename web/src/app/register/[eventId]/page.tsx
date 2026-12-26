@@ -29,5 +29,5 @@ function RegisterFor({ eventId }: { eventId: string }) {
   const menu = menuOf(eventId);
   if (!event || menu.length === 0) notFound();
 
-  return <Register shopName={event.name} menu={menu} />;
+  return <Register eventId={eventId} shopName={event.name} menu={menu} />;
 }

@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Card } from "@/components/Card";
+import { EventDescription } from "@/components/EventDescription";
+import { EventMenu } from "@/components/EventMenu";
 import { EventStatus } from "@/components/EventStatus";
 import { EventIllustration } from "@/components/illustrations";
 import { Screen } from "@/components/Screen";
@@ -33,7 +35,6 @@ function EventDetail({ id }: { id: string }) {
   if (!event) notFound();
 
   const place = findPlace(event.placeId);
-  const menu = menuOf(event.id);
 
   return (
     <main className="space-y-2.5 px-3">
@@ -43,12 +44,12 @@ function EventDetail({ id }: { id: string }) {
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between">
               <span className="text-sm font-bold text-brand">{categoryLabels[event.category]}</span>
-              <EventStatus openHours={event.openHours} />
+              <EventStatus event={event} />
             </div>
             <h1 className="mt-1 text-2xl leading-snug font-bold">{event.name}</h1>
           </div>
         </div>
-        <p className="mt-3">{event.description}</p>
+        <EventDescription event={event} />
       </section>
 
       <Card title="営業時間">
@@ -69,18 +70,7 @@ function EventDetail({ id }: { id: string }) {
         </dl>
       </Card>
 
-      {menu.length > 0 && (
-        <Card title="メニュー">
-          <dl className="divide-y divide-dotted divide-sub/60">
-            {menu.map((item) => (
-              <div key={item.id} className="flex justify-between gap-4 py-2">
-                <dt>{item.name}</dt>
-                <dd className="font-bold whitespace-nowrap">{item.price.toLocaleString("ja-JP")}円</dd>
-              </div>
-            ))}
-          </dl>
-        </Card>
-      )}
+      <EventMenu eventId={event.id} menu={menuOf(event.id)} />
 
       {event.category === "stage" && (
         <Card title="出演">

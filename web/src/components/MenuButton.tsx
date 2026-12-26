@@ -4,13 +4,18 @@ type Props = {
   item: MenuItem;
   count: number;
   large: boolean;
+  soldOut: boolean;
   onAdd: () => void;
   onRemove: () => void;
 };
 
-export function MenuButton({ item, count, large, onAdd, onRemove }: Props) {
+export function MenuButton({ item, count, large, soldOut, onAdd, onRemove }: Props) {
   const picked = count > 0;
-  const price = <span>{item.price.toLocaleString("ja-JP")}円</span>;
+  const price = soldOut ? (
+    <span className="font-bold text-accent">売り切れ</span>
+  ) : (
+    <span>{item.price.toLocaleString("ja-JP")}円</span>
+  );
   const quantity = (
     <span className={`shrink-0 font-bold ${picked ? "text-brand" : "text-sub"}`}>
       <span className={large ? "text-4xl" : "text-3xl"}>{count}</span>
@@ -27,7 +32,8 @@ export function MenuButton({ item, count, large, onAdd, onRemove }: Props) {
       <button
         type="button"
         onClick={onAdd}
-        className={`flex min-w-0 flex-1 text-left active:bg-brand/15 ${
+        disabled={soldOut}
+        className={`flex min-w-0 flex-1 text-left active:bg-brand/15 disabled:bg-line/50 disabled:text-sub ${
           large ? "items-center justify-between px-4" : "flex-col justify-center px-2.5"
         }`}
       >

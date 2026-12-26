@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { EventIllustration } from "./illustrations";
 import { OpenBadge } from "./OpenBadge";
-import { formatRange, hoursOn, isOpen } from "@/lib/format";
+import { isEventOpen, useEventEdit } from "@/lib/eventEdits";
+import { formatRange, hoursOn } from "@/lib/format";
 import { categoryLabels, type FestivalEvent } from "@/lib/types";
 
 type Props = {
@@ -15,6 +16,7 @@ type Props = {
 
 export function EventCard({ event, placeText, day, now }: Props) {
   const hours = hoursOn(event.openHours, day);
+  const edit = useEventEdit(event.id);
 
   return (
     <Link
@@ -25,7 +27,7 @@ export function EventCard({ event, placeText, day, now }: Props) {
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold text-brand">{categoryLabels[event.category]}</span>
-          {now !== null && <OpenBadge open={isOpen(event.openHours, now)} />}
+          {now !== null && <OpenBadge open={isEventOpen(event, edit, now)} />}
         </div>
         <h2 className="text-lg leading-snug font-bold">{event.name}</h2>
         <p className="mt-0.5 flex items-start gap-1 text-[13px] text-sub">

@@ -3,12 +3,17 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { LeaveDialog } from "./LeaveDialog";
 import { MenuButton } from "./MenuButton";
 import { PaymentPanel } from "./PaymentPanel";
+import { todayOf, useEventEdit } from "@/lib/eventEdits";
 import type { MenuItem } from "@/lib/types";
+import { useNow } from "@/lib/useNow";
+
+type Props = { eventId: string; shopName: string; menu: MenuItem[] };
 
 /** 会計画面。計算はこの端末の中だけで行い、どこにも送らない */
-export function Register({ shopName, menu }: { shopName: string; menu: MenuItem[] }) {
+export function Register({ eventId, shopName, menu: baseMenu }: Props) {
   const router = useRouter();
   const leaveDialogRef = useRef<HTMLDialogElement>(null);
   const [counts, setCounts] = useState<Record<string, number>>({});
@@ -18,6 +23,11 @@ export function Register({ shopName, menu }: { shopName: string; menu: MenuItem[
     null,
   );
 
+  // 係が「内容を変更」で変えたメニューと売り切れを使う
+  const edit = useEventEdit(eventId);
+  const menu = edit?.menu ?? baseMenu;
+  const { soldOutIds } = todayOf(edit, useNow());
+
   const total = menu.reduce((sum, item) => sum + item.price * (counts[item.id] ?? 0), 0);
 
   function change(id: string, diff: number) {
@@ -26,8 +36,8 @@ export function Register({ shopName, menu }: { shopName: string; menu: MenuItem[
 
   const empty = received === 0 && Object.values(counts).every((count) => count === 0);
 
-  function next() {
-    if (empty) return; // 2回続けて押しても、直前の会計を忘れない
+  /** 会計が済んだとき、注文をやめたときに空にする。間違えたら undo で戻せる */
+  function clearOrder() {
     setLast({ counts, received });
     setCounts({});
     setReceived(0);
@@ -45,7 +55,6 @@ export function Register({ shopName, menu }: { shopName: string; menu: MenuItem[
     setCounts({});
     setReceived(0);
     setLast(null);
-    leaveDialogRef.current?.close();
     router.push("/register");
   }
 
@@ -65,9 +74,14 @@ export function Register({ shopName, menu }: { shopName: string; menu: MenuItem[
           }}
           className="inline-flex h-11 shrink-0 items-center text-sm font-bold text-brand underline"
         >
-          お店を選ぶ
+          企画を選ぶ
         </Link>
       </div>
+      {menu.length === 0 && (
+        <p className="py-4 text-center">
+          メニューがありません。「企画を選ぶ」から「内容を変更」で足してください。
+        </p>
+      )}
       <ul
         className={`grid min-h-0 flex-1 gap-2 short:gap-1.5 overflow-y-auto pb-1 ${
           large ? "auto-rows-[minmax(4.5rem,1fr)]" : "auto-rows-[minmax(4.75rem,1fr)] grid-cols-2"
@@ -79,6 +93,7 @@ export function Register({ shopName, menu }: { shopName: string; menu: MenuItem[
               item={item}
               count={counts[item.id] ?? 0}
               large={large}
+              soldOut={soldOutIds.includes(item.id)}
               onAdd={() => change(item.id, 1)}
               onRemove={() => change(item.id, -1)}
             />
@@ -91,33 +106,18 @@ export function Register({ shopName, menu }: { shopName: string; menu: MenuItem[
         onReceive={(yen) => setReceived((prev) => prev + yen)}
         onClear={() => setReceived(0)}
         onExact={() => setReceived(total)}
-        onNext={next}
+        onNext={clearOrder}
+        onCancel={empty ? undefined : clearOrder}
         // 次の注文を入れ始めたら、上書きしないように戻せなくする
         onUndo={last && empty ? undo : undefined}
       />
-      <dialog
+      <LeaveDialog
         ref={leaveDialogRef}
-        aria-labelledby="leave-title"
-        className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-white p-5 text-ink backdrop:bg-ink/60"
-      >
-        <h2 id="leave-title" className="text-center text-lg font-bold">
-          入力中の注文が消えます
-        </h2>
-        <button
-          type="button"
-          onClick={() => leaveDialogRef.current?.close()}
-          className="mt-4 h-13 w-full rounded-xl bg-brand text-lg font-bold text-white active:opacity-80"
-        >
-          会計を続ける
-        </button>
-        <button
-          type="button"
-          onClick={leave}
-          className="mt-2 h-13 w-full rounded-xl border border-line bg-white font-bold text-accent active:bg-line"
-        >
-          消して戻る
-        </button>
-      </dialog>
+        title="入力中の注文が消えます"
+        stayLabel="会計を続ける"
+        leaveLabel="消して戻る"
+        onLeave={leave}
+      />
     </main>
   );
 }
