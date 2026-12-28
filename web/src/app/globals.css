@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+/* 縦が短いスマホ。会計画面を1画面に収めるために使う */
+@custom-variant short (@media (height < 740px));
+
+/* 色はここでまとめて決める。brand だけは school.json の themeColor が入る（layout.tsx） */
+@theme inline {
+  --color-brand: var(--brand);
+  --color-ink: #14213d;
+  --color-sub: #4a5570;
+  --color-paper: #eff3fb;
+  --color-line: #cdd7e8;
+  --color-accent: #c8321f;
+  --color-sun: #ffd561;
+  --color-open: #0b6b3a;
+  --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP",
+    "Yu Gothic UI", Meiryo, sans-serif;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+/* ページを切り替えたときに、中身を軽くフェードインさせる。
+   data-navigated は2ページ目から付く（BottomNav.tsx） */
+@media (prefers-reduced-motion: no-preference) {
+  [data-navigated] .page-fade {
+    animation: page-fade 150ms ease-out;
+  }
+}
+
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+}
